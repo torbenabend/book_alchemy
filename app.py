@@ -29,6 +29,21 @@ def add_author():
     return render_template("add_author.html")
 
 
+@app.route("/add_book", methods=["GET", "POST"])
+def add_book():
+    if request.method == "POST":
+        new_book = Book(
+            title=request.form.get("title"),
+            isbn=request.form.get("isbn"),
+            publication_year=request.form.get("publication_year"),
+            author_id=request.form.get("author_id")
+        )
+        db.session.add(new_book)
+        db.session.commit()
+        return "Book was added successfully"
+    authors = db.session.query(Author)
+    return render_template("add_book.html", authors=authors)
+
 if __name__ == '__main__':
     """
     Runs the Flask development server on host 0.0.0.0 and port 5000
