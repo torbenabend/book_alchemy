@@ -1,5 +1,6 @@
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import Column, ForeignKey, Integer, String
+from sqlalchemy.orm import relationship
 
 db = SQLAlchemy()
 
@@ -10,6 +11,8 @@ class Author(db.Model):
     name = Column(String)
     birth_date = Column(String)
     date_of_death = Column(String)
+
+    books = relationship("Book", back_populates="author")
 
     def __str__(self):
         return f"{self.name} (ID: {self.author_id})"
@@ -23,6 +26,8 @@ class Book(db.Model):
     title = Column(String)
     publication_year = Column(Integer)
     author_id = Column(Integer, ForeignKey("authors.author_id"))
+
+    author = relationship("Author", back_populates="books")
 
     def __str__(self):
         return f"{self.title} ({self.publication_year})"
