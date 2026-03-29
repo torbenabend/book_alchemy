@@ -6,6 +6,7 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
   </head>
   <body>
+    <h1>My Library</h1>
       <form action="/search" method="POST">
         <label for="search_str">Enter search:</label>
         <input type="text" id="search_str" name="search_str" required>
@@ -19,10 +20,23 @@
       </select><br><br>
       <input type="submit" value="Sort">
     </form>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <p class="{{ category }}">{{ message }}</p>
+            {% endfor %}
+          {% endif %}
+{% endwith %}
     {% for book in books %}
-    <div> <h3>{{ book.title }} (written by {{ book.author.name }})<img src="https://covers.openlibrary.org/b/isbn/{{ book.isbn }}-S.jpg"</h3>
+    <div>
+        <h3>
+            {{ book.title }} (written by {{ book.author.name }})
+            <img src="https://covers.openlibrary.org/b/isbn/{{ book.isbn }}-S.jpg">
+            <form action="/book/{{ book.book_id }}/delete" method="post">
+                <button type="submit">Delete book</button>
+            </form>
+        </h3>
     </div>
     {% endfor %}
-
   </body>
 </html>

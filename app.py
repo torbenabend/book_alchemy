@@ -1,9 +1,10 @@
-from flask import Flask, jsonify, render_template, request
+from flask import flash, Flask, redirect, render_template, request, url_for
 from flask_sqlalchemy import SQLAlchemy
 import os
 from data_models import db, Author, Book
 
 app = Flask(__name__)
+app.secret_key = "secret_key"
 
 basedir = os.path.abspath(os.path.dirname(__file__))
 app.config['SQLALCHEMY_DATABASE_URI'] = \
@@ -67,6 +68,25 @@ def search_books():
         return render_template("home.html", books=books)
     else:
         return "There are no books matching the search criteria"
+
+
+@app.route("/book/<int:book_id>/delete", methods=["POST"])
+def delete_book(book_id):
+    book_to_delete = db.session.query(Book) \
+    .filter(Book.book_id == book_id).one()
+    author_id = book_to_delete.author.author_id
+    db.session.query(Book) \
+    .filter(Book.book_id == book_id) \
+    .delete()
+
+    author = db.session.query(Author) \
+    .filter(Author.author_id == author_id).one()
+    if not author.books:
+        db.session.query(Author) \
+            .filter(Author.author_id == author_id).delete()
+    db.session.commit()
+    flash("Book deleted successfully")
+    return redirect(url_for("home"))
 
 
 if __name__ == '__main__':
