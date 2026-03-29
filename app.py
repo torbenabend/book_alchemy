@@ -44,6 +44,31 @@ def add_book():
     authors = db.session.query(Author)
     return render_template("add_book.html", authors=authors)
 
+
+@app.route("/", methods=["GET", "POST"])
+def home():
+    books = db.session.query(Book)
+    if request.method == "POST":
+        sort_by = request.form.get("sort_by")
+        if sort_by == "title":
+            sort_func = lambda book: book.title.lower()
+        else:
+            sort_func = lambda book: book.author.name.lower()
+        books = sorted(books, key=sort_func)
+    return render_template("home.html", books=books)
+
+@app.route("/search", methods=["POST"])
+def search_books():
+    search_str = request.form.get("search_str")
+    books = db.session.query(Book) \
+        .filter(Book.title.like(f"%{search_str}%")) \
+        .all()
+    if books:
+        return render_template("home.html", books=books)
+    else:
+        return "There are no books matching the search criteria"
+
+
 if __name__ == '__main__':
     """
     Runs the Flask development server on host 0.0.0.0 and port 5000
